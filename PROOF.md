@@ -167,6 +167,34 @@ OK: dist/bids.json absent (ops file NOT bundled)
 `public/` holds no `bids.json`, `dist/` holds only `assets/` +
 `index.html`, and no sample bid id (`1000000005`) appears anywhere in
 
+## 6. Container sweep — carried forward from Dec 6, 2026 (unchanged)
+
+**Rule 1 — No Ollama default:** verified by grep of the whole tree
+Grep of the whole clone (excluding `.git`, `node_modules`, `dist`) for
+no AI anywhere in the app — the only `localhost` hits are the README's
+dev (`:5173`) and preview (`:4173`) URLs. No change made. Result: none.
+
+**Rule 2 — Docker or Podman by default:** added `Dockerfile`
+`node:24-alpine` builds with `npm ci && npm run build`, `nginx:1.27-alpine`
+`nginx:1.27-alpine` serves `dist/` on port 80). Same file serves both
+documents container commands first, native toolchain second.
+(`docker build -t deadline-tracker .` / `docker run --rm -p 8080:80
+deadline-tracker`, open `http://localhost:8080`; same with `podman`),
+native toolchain second as the alternative. No secrets/keys in any file
+or in the image; no `compose.yaml` (single static frontend). The README's
+"Future repo" note still says nothing has been pushed — that was true
+when this section was written; see the push note below.
+
+**Re-verification after the sweep (Dec 6, 2026):** `npm install`
+(up to date), `npm run build` ✅ (tsc + vite, same output hashes as §5),
+`npm test` ✅ 7/7 against the real 168-entry ops file. Node v24.22.1,
+npm 10.9.4.
+
+**Image-build verification status: NOT verified.** No container engine is
+returned nothing — no container engine is installed on this machine, so
+installed on this machine, so the image was never built or run here. The
+Dockerfile is untested until a machine with Docker or Podman builds it; no
+
 ## Result
 
 `npm test` ✅ (7/7 against the bundled sample fixture), `npm install` ✅,

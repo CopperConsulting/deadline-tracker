@@ -70,7 +70,35 @@ never through a portal login from this app.
 - React 18 + Vite 5 + TypeScript
 - No backend, no external services, no login, no bid submission
 
-## How to run it
+## How to run it (container-first)
+
+Docker and Podman use the same `Dockerfile` — no secrets, no keys, no
+backend. The image builds the app and serves the static output with nginx
+on port 80 inside the container, mapped to port 8080 on your machine.
+
+```bash
+cd portfolio/react
+docker build -t deadline-tracker .
+docker run --rm -p 8080:80 deadline-tracker
+# open http://localhost:8080
+```
+
+With Podman instead:
+
+```bash
+podman build -t deadline-tracker .
+podman run --rm -p 8080:80 deadline-tracker
+# open http://localhost:8080
+```
+
+To serve live data in the container, drop the synced ops file into
+`public/bids.json` before building (see "Going live" above) — the build
+copies `public/` into the image. Without it, the container serves the
+sample-data fallback, same as the native build.
+
+## How to run it (native, alternative)
+
+If you prefer the native toolchain instead of a container:
 
 ```bash
 cd portfolio/react
@@ -78,7 +106,7 @@ npm install
 npm run dev        # dev server, default http://localhost:5173
 ```
 
-## How to build it
+## How to build it (native, alternative)
 
 ```bash
 cd portfolio/react
