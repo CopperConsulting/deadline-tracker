@@ -181,9 +181,7 @@ documents container commands first, native toolchain second.
 (`docker build -t deadline-tracker .` / `docker run --rm -p 8080:80
 deadline-tracker`, open `http://localhost:8080`; same with `podman`),
 native toolchain second as the alternative. No secrets/keys in any file
-or in the image; no `compose.yaml` (single static frontend). The README's
-"Future repo" note still says nothing has been pushed — that was true
-when this section was written; see the push note below.
+or in the image; no `compose.yaml` (single static frontend).
 
 **Re-verification after the sweep (Dec 6, 2026):** `npm install`
 (up to date), `npm run build` ✅ (tsc + vite, same output hashes as §5),

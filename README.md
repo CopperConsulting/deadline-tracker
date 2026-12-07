@@ -128,11 +128,9 @@ and the `curl` checks against the preview server — both with a sample
 `bids.json` dropped into `public/` (live mode, 9 sample bids served) and without
 it (sample fallback).
 
-## Future repo
+## Repo
 
-Planned home for this product if/when published to GitHub under the
-Copper Consulting organization (never a personal account):
-`github.com/CopperConsulting/deadline-tracker` — its own per-language repo.
-The hub repo linking all portfolio products is
-`github.com/CopperConsulting/portfolio`. Nothing has been pushed;
-everything is local.
+Published to GitHub under the Copper Consulting organization (never a
+personal account): `github.com/CopperConsulting/deadline-tracker` — its
+own per-language repo. The hub repo linking all portfolio products is
+`github.com/CopperConsulting/portfolio`.
