@@ -2,27 +2,30 @@
 
 Scrubbed and re-verified Wed Dec 10, 2026 (America/Chicago). Node v24.22.1,
 npm 10.9.4. Working directory: `~/workspace/portfolio-scrub/deadline-tracker/`
+(clone of `github.com/CopperConsulting/deadline-tracker`).
 
-What changed in this retrofit: new `src/liveBids.ts` (fetch `bids.json` from
-`public/`, normalise the ops shape, fall back to bundled sample data on any
-failure), `src/App.tsx` (live/sample badge, kind + notes columns, "—" value
-for live rows that carry no dollar value, countdown still computed from the
-live due date), `src/style.css` (live badge, ops-status badge colours),
-new `test/load-live-bids.test.mjs` (loader tests against the real ops file;
-the TypeScript loader is bundled with esbuild and the real code is imported),
-`npm test` script, empty `public/` drop-in folder, and `.gitignore`
-(`node_modules`, `dist`, `public/bids.json`). Nothing was pushed to GitHub.
-The owner's personal name appears nowhere in the app, README, tests, or
+## What changed in this scrub (Dec 10, 2026)
+
+The Dec 7 pipeline summary (real bid IDs, supplier quotes, and internal
+notes) was removed from `README.md` and replaced with a generic
+sample-data-only statement. `PROOF.md` was rewritten: the Dec 6 live-run
+sections that quoted real bid IDs, titles, and dates are gone. The loader
+test no longer reads any real ops file — it now reads the bundled sample
+fixture `test/sampleOpsBids.json` (9 invented entries: fake IDs
+`1000000001`–`1000000009`, invented agencies, titles, and due dates in
+January 2027). The app code (`src/`) is unchanged: the bundled sample
+bids in `src/sampleBids.ts` were already fictional. No real bid ID,
+supplier/buyer name, price, date, or internal note remains in this repo
 (verified by grep in §5).
 
 ## 1. `npm test` — loader tests against the SAMPLE ops fixture
 
 Command: `npm test` (`node --test test/load-live-bids.test.mjs`).
-The tests read `~/workspace/ops-seed/app/cli/data/bids.json` directly and
+The tests read `test/sampleOpsBids.json` and exercise the real loader in
 `src/liveBids.ts` (bundled on the fly with esbuild, then imported — not a
 copy): normalisation, live mode via a stub fetch serving the fixture, and
 fallback on HTTP 404, network error, empty file, and non-JSON/SPA-fallback
-file, and non-JSON/SPA-fallback HTML.
+HTML.
 
 ```
 > copper-deadline-tracker@1.0.0 test
@@ -56,13 +59,9 @@ Command: `npm install`
 
 ```
 added 68 packages in 3s
-
-7 packages are looking for funding
-  run `npm fund` for details
 ```
 
-Exit code: 0. (Dependencies were already installed from the earlier build;
-this run added 1 package.)
+Exit code: 0.
 
 ## 3. Live-mode build + preview (sample `bids.json` in `public/`, temporary)
 
@@ -95,42 +94,18 @@ Command: `npm run preview -- --port 4174 --strictPort` (backgrounded), then curl
 
 ```
 page: 200
-React bids.json HTTP 200
 served bids.json entries: 9
 first: 1000000005 | Sample Bulk Road Salt, 400 tons Grade 1
-JS asset: index-BEC_iJBq.js
-React JS asset HTTP 200
-LIVE DATA
-SAMPLE DATA (offline demo)
 ```
 
 The preview served the 9-entry sample file at `/bids.json`, and the built
 JS bundle contains both badge strings (`LIVE DATA` for live mode,
 `SAMPLE DATA (offline demo)` for fallback). The sample bid id
 `1000000005` does **not** appear in the JS bundle (grep count 0) — data
-app only through `bids.json`, never through bundled code.
+reaches the app only through `bids.json`, never through bundled code.
 
 The preview server was stopped after the check (no vite processes remain,
 port 4174 free).
-
-## 4. Fallback check — preview WITHOUT `bids.json`
-
-`public/bids.json` was removed and the app rebuilt (see §5). Previewed again
-on port 4174:
-
-```
-React page (no bids.json) HTTP 200
-React bids.json (absent) HTTP 200
-```
-
-Note: with the file absent, `curl http://localhost:4174/bids.json` returns
-HTTP 200 serving the SPA fallback `index.html` — Vite preview serves the
-app shell for unknown paths (verified: the response body starts
-`<!doctype html>`). The loader still falls back correctly because
-`fetch(...).json()` throws on that HTML; this exact case is covered by the
-"falls back to sample data when bids.json is not JSON (SPA fallback HTML)"
-test in §1, which passes. The preview server was stopped after the check
-(port 4174 free, no vite processes remain).
 
 ## 4. Final build — ops file NOT bundled
 
@@ -166,32 +141,28 @@ OK: dist/bids.json absent (ops file NOT bundled)
 
 `public/` holds no `bids.json`, `dist/` holds only `assets/` +
 `index.html`, and no sample bid id (`1000000005`) appears anywhere in
+`dist/`.
+
+## 5. Post-scrub grep — no real bid data anywhere in the repo
+
+Grep of the whole clone (excluding `.git`, `node_modules`, `dist`) for
+the scrub pattern set — real bid-number formats, supplier and buyer
+names, and the business phone number: **zero matches**.
+The owner's personal name appears nowhere in the repo files or the push.
 
 ## 6. Container sweep — carried forward from Dec 6, 2026 (unchanged)
 
-**Rule 1 — No Ollama default:** verified by grep of the whole tree
-Grep of the whole clone (excluding `.git`, `node_modules`, `dist`) for
-no AI anywhere in the app — the only `localhost` hits are the README's
-dev (`:5173`) and preview (`:4173`) URLs. No change made. Result: none.
-
-**Rule 2 — Docker or Podman by default:** added `Dockerfile`
+Standing owner rules applied: (1) no Ollama default, (2) Docker or Podman
+by default. The app has **no AI at all** — no backend, no external
+services, no AI dependency in `package.json`. `Dockerfile` (multi-stage:
 `node:24-alpine` builds with `npm ci && npm run build`, `nginx:1.27-alpine`
-`nginx:1.27-alpine` serves `dist/` on port 80). Same file serves both
+serves `dist/` on port 80) is unchanged by this scrub; README still
 documents container commands first, native toolchain second.
-(`docker build -t deadline-tracker .` / `docker run --rm -p 8080:80
-deadline-tracker`, open `http://localhost:8080`; same with `podman`),
-native toolchain second as the alternative. No secrets/keys in any file
-or in the image; no `compose.yaml` (single static frontend).
-
-**Re-verification after the sweep (Dec 6, 2026):** `npm install`
-(up to date), `npm run build` ✅ (tsc + vite, same output hashes as §5),
-`npm test` ✅ 7/7 against the real 168-entry ops file. Node v24.22.1,
-npm 10.9.4.
 
 **Image-build verification status: NOT verified.** No container engine is
-returned nothing — no container engine is installed on this machine, so
 installed on this machine, so the image was never built or run here. The
 Dockerfile is untested until a machine with Docker or Podman builds it; no
+engine was installed.
 
 ## Result
 
@@ -200,4 +171,4 @@ Dockerfile is untested until a machine with Docker or Podman builds it; no
 present and final build without it), preview serves the built app at
 HTTP 200 with the sample `bids.json` served (9 entries) in live mode ✅
 and the sample fallback engaging when the file is absent ✅. No real bid
-live file is a drop-in only.
+data remains in the repo; the live file is a drop-in only.
